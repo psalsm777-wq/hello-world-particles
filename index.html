@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hello World - Modern UI</title>
+    <title>Hello World - Particle Text</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-color-1: #0f172a;
@@ -39,15 +39,14 @@
             perspective: 1000px;
         }
 
-        /* Animated Background Flow */
         @keyframes gradientBG {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
             100% { background-position: 0% 50%; }
         }
 
-        /* Animated Particles */
-        .particles {
+        /* Animated Particles (Background) */
+        .bg-particles {
             position: absolute;
             top: 0;
             left: 0;
@@ -57,7 +56,7 @@
             z-index: 0;
         }
 
-        .particle {
+        .bg-particle {
             position: absolute;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 50%;
@@ -81,23 +80,20 @@
             border-top: 1px solid rgba(255,255,255,0.2);
             border-left: 1px solid rgba(255,255,255,0.2);
             border-radius: 30px;
-            padding: 4rem 5rem;
+            padding: 3rem 4rem;
             text-align: center;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
             transform-style: preserve-3d;
             transition: transform 0.1s;
+            width: 800px;
+            max-width: 90vw;
         }
 
-        h1 {
-            font-size: 5rem;
-            font-weight: 700;
-            letter-spacing: -0.05em;
-            margin-bottom: 1rem;
-            /* Gradient Text */
-            background: linear-gradient(to right, #ffffff, var(--text-secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        #textCanvas {
+            width: 100%;
+            height: 180px;
+            display: block;
+            margin: 0 auto 1rem auto;
             /* Entrance Animation */
             animation: textReveal 1.2s cubic-bezier(0.23, 1, 0.32, 1) forwards;
             opacity: 0;
@@ -116,6 +112,7 @@
             animation: textReveal 1.2s cubic-bezier(0.23, 1, 0.32, 1) 0.2s forwards;
             opacity: 0;
             transform: translateY(30px) scale(0.95);
+            pointer-events: none; /* Let canvas underneath receive clicks easily */
         }
 
         /* Interactive Button */
@@ -150,7 +147,7 @@
             transform: translateY(1px);
         }
 
-        /* Ripple Animation for Button */
+        /* Ripple Effect */
         .ripple {
             position: absolute;
             background: rgba(255, 255, 255, 0.4);
@@ -180,67 +177,48 @@
     </style>
 </head>
 <body>
-    <!-- Background Elements -->
-    <div class="particles" id="particles"></div>
+    <div class="bg-particles" id="bg-particles"></div>
     <div class="glow-orb" id="glow-orb"></div>
     
-    <!-- Main Content -->
     <div class="card" id="tilt-card">
-        <h1>HELLO WORLD</h1>
+        <!-- Text converted to interactive canvas -->
+        <canvas id="textCanvas"></canvas>
         <p>A beautiful beginning to something amazing.</p>
         <button class="interactive-btn" id="helloBtn">Discover More</button>
     </div>
 
-    <!-- Interactivity Script -->
     <script>
-        // Generate floating background particles
-        const particlesContainer = document.getElementById('particles');
+        // 1. Background Particles Generation
+        const bgParticlesContainer = document.getElementById('bg-particles');
         const particleCount = 25;
-
         for (let i = 0; i < particleCount; i++) {
-            const particle = document.createElement('div');
-            particle.classList.add('particle');
-            
-            const size = Math.random() * 8 + 2; 
-            const left = Math.random() * 100;
-            const duration = Math.random() * 20 + 10;
-            const delay = Math.random() * 20;
-            
-            particle.style.width = `${size}px`;
-            particle.style.height = `${size}px`;
-            particle.style.left = `${left}%`;
-            particle.style.animationDuration = `${duration}s`;
-            particle.style.animationDelay = `-${delay}s`;
-            
-            particlesContainer.appendChild(particle);
+            const p = document.createElement('div');
+            p.classList.add('bg-particle');
+            p.style.width = p.style.height = `${Math.random() * 8 + 2}px`;
+            p.style.left = `${Math.random() * 100}%`;
+            p.style.animationDuration = `${Math.random() * 20 + 10}s`;
+            p.style.animationDelay = `-${Math.random() * 20}s`;
+            bgParticlesContainer.appendChild(p);
         }
 
-        // 3D Card Hover / Tilt Effect & Glowing Orb Tracking
+        // 2. Glowing Orb & Card Tilt Effect
         const card = document.getElementById('tilt-card');
         const glowOrb = document.getElementById('glow-orb');
-        let bounds;
-        let isMouseOver = false;
-
         document.addEventListener('mousemove', (e) => {
-            // Track orb
             glowOrb.style.left = e.clientX - 150 + 'px';
             glowOrb.style.top = e.clientY - 150 + 'px';
 
-            // Calculate tilt based on center of screen
             const xAxis = (window.innerWidth / 2 - e.pageX) / 50;
             const yAxis = (window.innerHeight / 2 - e.pageY) / 50;
             card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
         });
-
-        // Reset transform when leaving window
         document.addEventListener('mouseleave', () => {
             card.style.transform = `rotateY(0deg) rotateX(0deg) translateZ(0)`;
         });
 
-        // Button Ripple Effect
+        // 3. Button Ripple Effect
         const btn = document.getElementById('helloBtn');
         btn.addEventListener('click', function(e) {
-            // Create ripple element
             const rect = e.target.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
@@ -250,23 +228,166 @@
             ripple.style.left = `${x}px`;
             ripple.style.top = `${y}px`;
             
-            // Calculate necessary scale to cover button
             const size = Math.max(rect.width, rect.height);
             ripple.style.width = ripple.style.height = `${size}px`;
             ripple.style.transform = `translate(-50%, -50%) scale(0)`;
             
             this.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
             
-            // Interactive flair: re-trigger the heading animation
-            const heading = document.querySelector('h1');
-            heading.style.animation = 'none';
-            void heading.offsetWidth; // Trigger reflow
-            heading.style.animation = 'textReveal 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards';
-            
-            setTimeout(() => {
-                ripple.remove();
-            }, 600);
+            // Trigger particle explosion programmatically heavily from center
+            explodeParticles(canvas.width / 2, canvas.height / 2, 80);
         });
+
+        // 4. Advanced Text Particle System
+        const canvas = document.getElementById('textCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        let particlesArray = [];
+        
+        let mouse = { x: null, y: null, radius: 60 };
+
+        function initCanvas() {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+            createParticles();
+        }
+        
+        // Wait for fonts to load so canvas draws correct font
+        window.addEventListener('load', () => {
+            document.fonts.ready.then(() => {
+                initCanvas();
+                animate();
+            });
+        });
+        
+        window.addEventListener('resize', () => {
+            initCanvas();
+        });
+
+        // Track global mouse over the canvas area for repelling
+        window.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+        });
+        
+        // Explode on click anywhere
+        window.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mX = e.clientX - rect.left;
+            const mY = e.clientY - rect.top;
+            explodeParticles(mX, mY, 60); // 60 is the explosion force
+        });
+
+        // Function that applies sudden burst of velocity to particles near click
+        function explodeParticles(x, y, forceMultiplier) {
+            for (let p of particlesArray) {
+                let dx = p.x - x;
+                let dy = p.y - y;
+                let dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < 250) { // blast radius
+                    let force = (250 - dist) / 250;
+                    p.vx += (dx / dist) * force * forceMultiplier; 
+                    p.vy += (dy / dist) * force * forceMultiplier;
+                }
+            }
+        }
+
+        class Particle {
+            constructor(x, y) {
+                // start slightly scattered for entrance effect
+                this.x = x + (Math.random() - 0.5) * 50; 
+                this.y = y + (Math.random() - 0.5) * 50;
+                this.baseX = x;
+                this.baseY = y;
+                this.vx = (Math.random() - 0.5) * 20;
+                this.vy = (Math.random() - 0.5) * 20;
+                this.size = Math.random() * 1.5 + 1; // 1 to 2.5px
+                // Physics constants
+                this.friction = 0.85 + Math.random() * 0.05;
+                this.spring = 0.05 + Math.random() * 0.05;
+                
+                // Slight blue-white color theme
+                const r = 200 + Math.random() * 55;
+                const g = 220 + Math.random() * 35;
+                const b = 255;
+                this.color = `rgba(${r}, ${g}, ${b}, ${Math.random() * 0.5 + 0.5})`;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+                ctx.fill();
+            }
+            update() {
+                // 1. Mouse repel force
+                if (mouse.x != null && mouse.y != null) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < mouse.radius) {
+                        let force = (mouse.radius - dist) / mouse.radius;
+                        this.vx -= (dx / dist) * force * 1.5;
+                        this.vy -= (dy / dist) * force * 1.5;
+                    }
+                }
+
+                // 2. Spring back to base position
+                let dx = this.baseX - this.x;
+                let dy = this.baseY - this.y;
+                this.vx += dx * this.spring;
+                this.vy += dy * this.spring;
+                
+                // 3. Friction slows particles down
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+                
+                // 4. Apply velocity to position
+                this.x += this.vx;
+                this.y += this.vy;
+            }
+        }
+
+        // Scan image payload to map text pixels -> particles
+        function createParticles() {
+            particlesArray = [];
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Dynamically scale font size so it fits inside mobile screens
+            let fontSize = Math.min(90, canvas.width / 7.5);
+            ctx.fillStyle = 'white';
+            ctx.font = `900 ${fontSize}px Outfit`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Draw temporary text to scan pixels
+            ctx.fillText('HELLO WORLD', canvas.width / 2, canvas.height / 2);
+
+            // Read the canvas pixel data
+            const textData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const step = 4; // spacing between particles
+            for (let y = 0; y < textData.height; y += step) {
+                for (let x = 0; x < textData.width; x += step) {
+                    // check alpha layer of pixel
+                    const alpha = textData.data[(y * 4 * textData.width) + (x * 4) + 3];
+                    if (alpha > 128) {
+                        particlesArray.push(new Particle(x, y));
+                    }
+                }
+            }
+        }
+
+        // Core animation loop
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
     </script>
 </body>
 </html>
